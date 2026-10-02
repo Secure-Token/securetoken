@@ -152,7 +152,7 @@ function echoText(messages: ChatMessage[]) {
   return `Secure-Token test model reply. You said: "${q}". Connect an Ollama or vLLM server to get real answers.`;
 }
 
-function builtinEcho(body: Record<string, any>): Response {
+function builtinEcho(body: any): Response {
   const messages = body.messages as ChatMessage[];
   const text = echoText(messages);
   const usage = { prompt_tokens: estimatePromptTokens(messages), completion_tokens: estimateTokens(text) };
@@ -187,12 +187,12 @@ function builtinEcho(body: Record<string, any>): Response {
   return new Response(stream, { headers: { "content-type": "text/event-stream" } });
 }
 
-async function callUpstream(c: Candidate, body: Record<string, any>, signal: AbortSignal): Promise<Response> {
+async function callUpstream(c: Candidate, body: any, signal: AbortSignal): Promise<Response> {
   if (c.server.kind === "builtin_echo") return builtinEcho(body);
   const headers: Record<string, string> = { "content-type": "application/json" };
   if (c.server.api_key_secret_name && /^MODEL_KEY_[A-Z0-9_]+$/.test(c.server.api_key_secret_name)) {
     const key = process.env[c.server.api_key_secret_name];
-    if (key) headers.authorization = `Bearer ${key}`;
+    if (key) headers["authorization"] = `Bearer ${key}`;
   }
   const payload = { ...body, model: c.upstream_model };
   if (payload.stream) payload.stream_options = { ...(payload.stream_options ?? {}), include_usage: true };
@@ -211,13 +211,13 @@ export async function handleGateway(request: Request, mode: Mode): Promise<Respo
   }
   const base = { org_id: ctx.orgId, actor_user_id: ctx.userId, api_key_id: ctx.keyId };
 
-  let raw: Record<string, any>;
+  let raw: any;
   try {
     raw = await request.json();
   } catch {
     return errorResponse(mode, 400, "invalid_request_error", "Request body must be JSON.");
   }
-  let body: Record<string, any> =
+  let body: any =
     mode === "anthropic" ? anthropicToOpenAI(raw) : mode === "completions" ? completionsToChat(raw) : { ...raw };
   if (!Array.isArray(body.messages) || body.messages.length === 0)
     return errorResponse(mode, 400, "invalid_request_error", "`messages` must be a non-empty array.");
@@ -317,7 +317,7 @@ export async function handleGateway(request: Request, mode: Mode): Promise<Respo
 
   // ----- non-streaming -----
   if (!body.stream) {
-    const json = (await upstream.json()) as Record<string, any>;
+    const json = (await upstream.json()) as any;
     const got = extractUsage(json);
     const usage = got ?? { input: promptEstimate, output: estimateTokens(contentToText(json.choices?.[0]?.message?.content)) };
     await finalize("completed", 200, usage, !got);
@@ -350,7 +350,7 @@ export async function handleGateway(request: Request, mode: Mode): Promise<Respo
 
   const handlePayload = (data: string): string => {
     if (data === "[DONE]") return anth ? "" : "data: [DONE]\n\n";
-    let obj: Record<string, any>;
+    let obj: any;
     try {
       obj = JSON.parse(data);
     } catch {

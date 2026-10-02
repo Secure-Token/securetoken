@@ -70,7 +70,7 @@ export function redactSecrets(messages: ChatMessage[]): { messages: ChatMessage[
 /** Extract usage from any OpenAI-compatible (or Ollama) payload. */
 export function extractUsage(obj: unknown): Usage | null {
   if (!obj || typeof obj !== "object") return null;
-  const o = obj as Record<string, any>;
+  const o = obj as any;
   if (o.usage && typeof o.usage === "object") {
     const u = o.usage;
     const input = u.prompt_tokens ?? u.input_tokens;
@@ -116,7 +116,7 @@ export class SSEParser {
 
 // ---------- Anthropic Messages <-> OpenAI chat ----------
 
-export function anthropicToOpenAI(body: Record<string, any>): Record<string, any> {
+export function anthropicToOpenAI(body: any): any {
   const messages: ChatMessage[] = [];
   if (body.system) {
     const sys = typeof body.system === "string" ? body.system : contentToText(body.system);
@@ -152,7 +152,7 @@ export function anthropicToOpenAI(body: Record<string, any>): Record<string, any
           : {}),
       });
   }
-  const out: Record<string, any> = {
+  const out: any = {
     model: body.model,
     messages,
     stream: !!body.stream,
@@ -176,7 +176,7 @@ const STOP_MAP: Record<string, string> = {
   content_filter: "end_turn",
 };
 
-export function openAIToAnthropicResponse(resp: Record<string, any>, model: string, usage: Usage) {
+export function openAIToAnthropicResponse(resp: any, model: string, usage: Usage) {
   const choice = resp.choices?.[0] ?? {};
   const msg = choice.message ?? {};
   const content: any[] = [];
@@ -231,7 +231,7 @@ export class AnthropicStreamWriter {
       },
     });
   }
-  chunk(c: Record<string, any>, inputTokens: number): string {
+  chunk(c: any, inputTokens: number): string {
     let out = this.start(inputTokens);
     const choice = c.choices?.[0];
     if (!choice) return out;
@@ -279,13 +279,13 @@ export class AnthropicStreamWriter {
 
 // ---------- Legacy completions <-> chat ----------
 
-export function completionsToChat(body: Record<string, any>): Record<string, any> {
+export function completionsToChat(body: any): any {
   const prompt = Array.isArray(body.prompt) ? body.prompt.join("\n") : String(body.prompt ?? "");
   const { prompt: _p, ...rest } = body;
   return { ...rest, messages: [{ role: "user", content: prompt }] };
 }
 
-export function chatToCompletionResponse(resp: Record<string, any>, usage: Usage) {
+export function chatToCompletionResponse(resp: any, usage: Usage) {
   const c = resp.choices?.[0] ?? {};
   return {
     id: resp.id ?? "cmpl-" + crypto.randomUUID(),
@@ -297,7 +297,7 @@ export function chatToCompletionResponse(resp: Record<string, any>, usage: Usage
   };
 }
 
-export function chatChunkToCompletionChunk(c: Record<string, any>) {
+export function chatChunkToCompletionChunk(c: any) {
   const ch = c.choices?.[0];
   return {
     id: c.id,

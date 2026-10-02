@@ -69,7 +69,7 @@ export const testModelServer = createServerFn({ method: "POST" })
       if (!/^MODEL_KEY_[A-Z0-9_]+$/.test(s.api_key_secret_name)) return { ok: false, models: [], message: "Secret name must start with MODEL_KEY_." };
       const k = process.env[s.api_key_secret_name];
       if (!k) return { ok: false, models: [], message: `Secret ${s.api_key_secret_name} is not set.` };
-      headers.authorization = `Bearer ${k}`;
+      headers["authorization"] = `Bearer ${k}`;
     }
     try {
       const res = await fetch(s.base_url.replace(/\/+$/, "") + "/models", { headers });

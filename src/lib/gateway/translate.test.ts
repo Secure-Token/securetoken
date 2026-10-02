@@ -16,7 +16,7 @@ describe("gateway translate", () => {
   it("redacts secrets", () => {
     const r = redactSecrets([{ role: "user", content: "key AKIAABCDEFGHIJKLMNOP and password=hunter2222" }]);
     expect(r.findings).toContain("aws_access_key");
-    expect(String(r.messages[0].content)).not.toContain("AKIA");
+    expect(String(r.messages[0]!.content)).not.toContain("AKIA");
   });
   it("translates anthropic request", () => {
     const o = anthropicToOpenAI({ model: "auto", system: "be nice", max_tokens: 10, messages: [{ role: "user", content: [{ type: "text", text: "hi" }] }] });
