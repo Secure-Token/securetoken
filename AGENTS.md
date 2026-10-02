@@ -8,3 +8,12 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Architecture rules
+- Gateway proxy lives in `src/routes/api/public/v1/*` and dynamically imports `src/lib/gateway/core.server.ts`; pure translation/parsing logic stays in `src/lib/gateway/translate.ts` so it is unit-testable.
+- Only open-source / OpenAI-compatible model servers (Ollama, vLLM, etc.) are routed to; servers are rows in `model_servers`, never hardcoded.
+- Model server credentials are referenced by secret name and must match `MODEL_KEY_*` so admins cannot point the gateway at platform secrets.
+- Virtual keys are `sk-st-` + random hex, stored only as SHA-256 hashes.
+- `audit_log` is append-only (triggers block update/delete) and hash-chained; never add FKs with cascading updates to it.
+- Token usage and wallet debits are written only through the `finalize_request` SQL function; rate limits through `hit_rate`.
+- New users get a workspace via the `ensure_workspace()` RPC on first console load (no triggers on auth schema).
