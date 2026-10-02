@@ -190,7 +190,7 @@ function builtinEcho(body: Record<string, any>): Response {
 async function callUpstream(c: Candidate, body: Record<string, any>, signal: AbortSignal): Promise<Response> {
   if (c.server.kind === "builtin_echo") return builtinEcho(body);
   const headers: Record<string, string> = { "content-type": "application/json" };
-  if (c.server.api_key_secret_name) {
+  if (c.server.api_key_secret_name && /^MODEL_KEY_[A-Z0-9_]+$/.test(c.server.api_key_secret_name)) {
     const key = process.env[c.server.api_key_secret_name];
     if (key) headers.authorization = `Bearer ${key}`;
   }

@@ -66,6 +66,7 @@ export const testModelServer = createServerFn({ method: "POST" })
     if (s.kind === "builtin_echo") return { ok: true, models: ["echo"], message: "Built-in test model is always online." };
     const headers: Record<string, string> = {};
     if (s.api_key_secret_name) {
+      if (!/^MODEL_KEY_[A-Z0-9_]+$/.test(s.api_key_secret_name)) return { ok: false, models: [], message: "Secret name must start with MODEL_KEY_." };
       const k = process.env[s.api_key_secret_name];
       if (!k) return { ok: false, models: [], message: `Secret ${s.api_key_secret_name} is not set.` };
       headers.authorization = `Bearer ${k}`;
