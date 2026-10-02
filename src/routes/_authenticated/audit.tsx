@@ -31,7 +31,7 @@ function AuditPage() {
 
   async function verify() {
     const { data, error } = await supabase.rpc("verify_audit_chain");
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     const r = data?.[0];
     if (r?.first_broken_id) toast.error(`Chain broken at entry #${r.first_broken_id}`);
     else toast.success(`Chain intact · ${r?.checked ?? 0} entries verified`);

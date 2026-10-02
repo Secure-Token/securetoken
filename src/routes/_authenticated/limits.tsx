@@ -45,7 +45,7 @@ function LimitsPage() {
     e.preventDefault();
     const patch = Object.fromEntries(fields.map((f) => [f.key, Math.max(1, Number(vals[f.key]) || 1)])) as Record<K, number>;
     const { error } = await supabase.from("organizations").update(patch).eq("id", ws.orgId);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     await log({ data: { orgId: ws.orgId, action: "limits_updated", detail: patch } });
     toast.success("Limits saved");
     qc.invalidateQueries({ queryKey: ["org", ws.orgId] });

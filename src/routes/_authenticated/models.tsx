@@ -114,9 +114,9 @@ function AddServer({ orgId, onDone, log }: { orgId: string; onDone: () => void; 
   const [f, setF] = useState({ name: "", base_url: "http://", secret: "", priority: "10" });
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (f.secret && !/^MODEL_KEY_[A-Z0-9_]+$/.test(f.secret)) return toast.error("Secret name must look like MODEL_KEY_OPENROUTER");
+    if (f.secret && !/^MODEL_KEY_[A-Z0-9_]+$/.test(f.secret)) { toast.error("Secret name must look like MODEL_KEY_OPENROUTER"); return; }
     const { error } = await supabase.from("model_servers").insert({ org_id: orgId, name: f.name, base_url: f.base_url.trim(), api_key_secret_name: f.secret || null, priority: Number(f.priority) || 100 });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     await log({ data: { orgId, action: "server_added", detail: { name: f.name, base_url: f.base_url } } });
     setOpen(false);
     onDone();
@@ -154,7 +154,7 @@ function AddModel({ orgId, serverId, onDone, log }: { orgId: string; serverId: s
       org_id: orgId, server_id: serverId, alias: f.alias.trim(), upstream_model: f.upstream.trim(),
       tags: f.tags.split(",").map((t) => t.trim()).filter(Boolean), context_window: Number(f.ctx) || 8192,
     });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     await log({ data: { orgId, action: "model_added", detail: { alias: f.alias, upstream: f.upstream } } });
     setF({ alias: "", upstream: "", tags: "code", ctx: "32768" });
     onDone();
