@@ -440,6 +440,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      ensure_workspace: { Args: never; Returns: string }
       finalize_request: {
         Args: {
           _error: string
