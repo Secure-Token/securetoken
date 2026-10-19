@@ -4,7 +4,8 @@ BEGIN;
 SET LOCAL client_min_messages = warning;
 
 CREATE TEMP TABLE t_ids(k text PRIMARY KEY, v text);
-GRANT ALL ON t_ids TO authenticated;
+CREATE TEMP TABLE t_results(n serial, result text);
+GRANT ALL ON t_ids, t_results, t_results_n_seq TO authenticated;
 
 INSERT INTO auth.users(id, email, aud, role, instance_id) VALUES
  ('10000000-0000-0000-0000-000000000001','owner@t.test','authenticated','authenticated','00000000-0000-0000-0000-000000000000'),
@@ -19,10 +20,10 @@ BEGIN
   PERFORM set_config('role', 'authenticated', true);
 END $$;
 CREATE OR REPLACE FUNCTION pg_temp.ok(cond boolean, label text) RETURNS void LANGUAGE plpgsql AS $$
-BEGIN IF cond IS NOT TRUE THEN RAISE EXCEPTION 'FAIL: %', label; END IF; RAISE WARNING 'PASS: %', label; END $$;
+BEGIN IF cond IS NOT TRUE THEN RAISE EXCEPTION 'FAIL: %', label; END IF; INSERT INTO t_results(result) VALUES ('PASS: ' || label); END $$;
 CREATE OR REPLACE FUNCTION pg_temp.fails(sql text, label text) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN
-  BEGIN EXECUTE sql; EXCEPTION WHEN OTHERS THEN RAISE WARNING 'PASS: % (%)', label, SQLERRM; RETURN; END;
+  BEGIN EXECUTE sql; EXCEPTION WHEN OTHERS THEN INSERT INTO t_results(result) VALUES ('PASS: ' || label || ' (' || SQLERRM || ')'); RETURN; END;
   RAISE EXCEPTION 'FAIL: % (statement succeeded)', label;
 END $$;
 
@@ -119,4 +120,6 @@ SELECT pg_temp.as_user(1);
 SELECT public.transfer_team_ownership((SELECT v::uuid FROM t_ids WHERE k='team'), (SELECT id FROM team_members WHERE user_id='10000000-0000-0000-0000-000000000004' AND status='active' AND team_id=(SELECT v::uuid FROM t_ids WHERE k='team')));
 SELECT pg_temp.ok(public.my_team_role((SELECT v::uuid FROM t_ids WHERE k='team')) = 'admin', 'previous owner becomes admin after transfer');
 
+RESET role;
+SELECT result FROM t_results ORDER BY n;
 ROLLBACK;
