@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Activity, BookOpen, Cpu, Gauge, KeyRound, LogOut, ScrollText } from "lucide-react";
+import { Activity, BookOpen, BrainCircuit, Cpu, Gauge, KeyRound, LogOut, ScrollText, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { WorkspaceContext, type Workspace } from "@/lib/workspace";
@@ -15,6 +15,8 @@ const nav = [
   { to: "/keys", label: "API keys", icon: KeyRound },
   { to: "/models", label: "Models", icon: Cpu },
   { to: "/limits", label: "Limits", icon: Gauge },
+  { to: "/teams", label: "Teams", icon: Users },
+  { to: "/response-memory", label: "Response Memory", icon: BrainCircuit },
   { to: "/audit", label: "Audit log", icon: ScrollText },
   { to: "/setup", label: "IDE setup", icon: BookOpen },
 ] as const;
