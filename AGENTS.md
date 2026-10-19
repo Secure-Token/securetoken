@@ -17,3 +17,6 @@
 - `audit_log` is append-only (triggers block update/delete) and hash-chained; never add FKs with cascading updates to it.
 - Token usage and wallet debits are written only through the `finalize_request` SQL function; rate limits through `hit_rate`.
 - New users get a workspace via the `ensure_workspace()` RPC on first console load (no triggers on auth schema).
+- Team management and response memory writes go only through SECURITY DEFINER SQL functions that check `team_role_of(team, auth.uid())`; tables grant authenticated SELECT only, so the database is the permission boundary, not the UI.
+- Response-memory orchestration is pure in `src/lib/memory/resolve.ts` (injected lookup/store/LLM) so reuse rules are unit-testable; `tests/db/teams.sql` holds rolled-back DB tests for RBAC and isolation.
+- Invitation tokens are random, stored only as SHA-256 hashes, single-use and expire after 7 days.
