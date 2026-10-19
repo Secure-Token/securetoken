@@ -25,7 +25,7 @@ function InvitePage() {
       <Button className="mt-4" disabled={state.busy} onClick={async () => {
         setState({ busy: true });
         const { error } = await supabase.rpc("accept_team_invitation", { _token: token });
-        if (error) return setState({ error: error.message });
+        if (error) { setState({ error: error.message }); return; }
         navigate({ to: "/teams" });
       }}>{state.busy ? "Joining…" : "Accept invitation"}</Button>
     </div>

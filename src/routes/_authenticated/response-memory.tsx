@@ -94,7 +94,7 @@ function MemoryPage() {
         <form onSubmit={onSubmit} className="mt-6 space-y-3 rounded-md border bg-card p-4">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Project</span>
-            <Select value={projectId ?? undefined} onValueChange={(v) => { setProjectId(v); setResult(null); }}>
+            <Select value={projectId ?? ""} onValueChange={(v) => { setProjectId(v); setResult(null); }}>
               <SelectTrigger className="h-8 w-48"><SelectValue placeholder="Choose project" /></SelectTrigger>
               <SelectContent>{projects.data?.map((p) => <SelectItem key={p.id} value={p.id}>{p.name} · v{p.version}</SelectItem>)}</SelectContent>
             </Select>
@@ -135,7 +135,7 @@ function MemoryPage() {
                   const reason = window.prompt("What is wrong with this response?");
                   if (!reason) return;
                   const { error } = await supabase.rpc("submit_response_claim", { _memory: m.id, _reason: reason });
-                  if (error) return toast.error(error.message);
+                  if (error) { toast.error(error.message); return; }
                   toast.success("Claim submitted"); refetch();
                 }}>Report failure</Button>
               )}

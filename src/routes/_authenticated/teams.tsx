@@ -101,11 +101,11 @@ function CreateTeamDialog({ open, onOpenChange, onCreated }: { open: boolean; on
   const [busy, setBusy] = useState(false);
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!name.trim()) return toast.error("Team name is required");
+    if (!name.trim()) { toast.error("Team name is required"); return; }
     setBusy(true);
     const { data, error } = await supabase.rpc("create_team", { _name: name, _description: desc });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Team created");
     setName(""); setDesc(""); onOpenChange(false); onCreated(data as string);
   }
@@ -141,7 +141,7 @@ function PendingInvites({ onAccepted }: { onAccepted: () => void }) {
           <span>Join a team as <Badge variant="secondary">{i.role}</Badge></span>
           <Button size="sm" onClick={async () => {
             const { error } = await supabase.rpc("accept_team_invitation_by_id", { _id: i.id });
-            if (error) return toast.error(error.message);
+            if (error) { toast.error(error.message); return; }
             toast.success("Joined team"); invites.refetch(); onAccepted();
           }}>Accept</Button>
         </div>
@@ -162,16 +162,16 @@ function TeamDetail({ team, onBack }: { team: MyTeam; onBack: () => void }) {
     queryFn: async () => (await supabase.from("team_members").select("*").eq("team_id", team.id).eq("status", "active").order("joined_at")).data ?? [],
   });
 
-  async function rpc(fn: Promise<{ error: { message: string } | null }>, ok: string) {
+  async function rpc(fn: PromiseLike<{ error: { message: string } | null }>, ok: string): Promise<void> {
     const { error } = await fn;
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success(ok); refreshAll();
   }
 
   return (
     <div>
       <button onClick={onBack} className="mb-4 flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" /> All teams</button>
-      <PageHeader title={team.name} sub={team.description ?? undefined}>
+      <PageHeader title={team.name} {...(team.description ? { sub: team.description } : {})}>
         <Badge>{me}</Badge>
       </PageHeader>
       <Tabs defaultValue="members">
@@ -323,7 +323,7 @@ function InvitationsTab({ teamId, me }: { teamId: string; me: TeamRole }) {
                     {status === "pending" && (
                       <Button size="sm" variant="ghost" onClick={async () => {
                         const { error } = await supabase.rpc("revoke_team_invitation", { _id: i.id });
-                        if (error) return toast.error(error.message);
+                        if (error) { toast.error(error.message); return; }
                         toast.success("Invitation revoked"); invites.refetch();
                       }}>Revoke</Button>
                     )}
@@ -351,7 +351,7 @@ function ProjectsTab({ teamId, me }: { teamId: string; me: TeamRole }) {
         <form className="flex max-w-md gap-2" onSubmit={async (e) => {
           e.preventDefault();
           const { error } = await supabase.rpc("create_team_project", { _team: teamId, _name: name, _description: "" });
-          if (error) return toast.error(error.message);
+          if (error) { toast.error(error.message); return; }
           setName(""); toast.success("Project created"); projects.refetch();
         }}>
           <Input placeholder="New project name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} />
@@ -364,7 +364,7 @@ function ProjectsTab({ teamId, me }: { teamId: string; me: TeamRole }) {
           {admin && (
             <Button size="sm" variant="outline" onClick={async () => {
               const { error } = await supabase.rpc("bump_project_version", { _project: p.id });
-              if (error) return toast.error(error.message);
+              if (error) { toast.error(error.message); return; }
               toast.success("New version — earlier stored responses won't be reused"); projects.refetch();
             }}>New version</Button>
           )}
@@ -384,7 +384,7 @@ function SettingsTab({ team, onDeleted, confirm }: { team: MyTeam; onDeleted: ()
       <form className="space-y-3" onSubmit={async (e) => {
         e.preventDefault();
         const { error } = await supabase.rpc("update_team", { _team: team.id, _name: name, _description: desc });
-        if (error) return toast.error(error.message);
+        if (error) { toast.error(error.message); return; }
         toast.success("Saved"); qc.invalidateQueries({ queryKey: ["my-teams"] });
       }}>
         <div className="space-y-1.5"><Label>Team name</Label><Input value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} /></div>
