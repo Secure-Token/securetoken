@@ -14,10 +14,13 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAuditRouteImport } from './routes/_authenticated/audit'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedInviteRouteImport } from './routes/_authenticated/invite'
 import { Route as AuthenticatedKeysRouteImport } from './routes/_authenticated/keys'
 import { Route as AuthenticatedLimitsRouteImport } from './routes/_authenticated/limits'
 import { Route as AuthenticatedModelsRouteImport } from './routes/_authenticated/models'
+import { Route as AuthenticatedResponseMemoryRouteImport } from './routes/_authenticated/response-memory'
 import { Route as AuthenticatedSetupRouteImport } from './routes/_authenticated/setup'
+import { Route as AuthenticatedTeamsRouteImport } from './routes/_authenticated/teams'
 import { Route as ApiPublicV1CompletionsRouteImport } from './routes/api/public/v1/completions'
 import { Route as ApiPublicV1MessagesRouteImport } from './routes/api/public/v1/messages'
 import { Route as ApiPublicV1ModelsRouteImport } from './routes/api/public/v1/models'
@@ -47,6 +50,11 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedInviteRoute = AuthenticatedInviteRouteImport.update({
+  id: '/invite',
+  path: '/invite',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedKeysRoute = AuthenticatedKeysRouteImport.update({
   id: '/keys',
   path: '/keys',
@@ -62,9 +70,20 @@ const AuthenticatedModelsRoute = AuthenticatedModelsRouteImport.update({
   path: '/models',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedResponseMemoryRoute =
+  AuthenticatedResponseMemoryRouteImport.update({
+    id: '/response-memory',
+    path: '/response-memory',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedSetupRoute = AuthenticatedSetupRouteImport.update({
   id: '/setup',
   path: '/setup',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTeamsRoute = AuthenticatedTeamsRouteImport.update({
+  id: '/teams',
+  path: '/teams',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const ApiPublicV1CompletionsRoute = ApiPublicV1CompletionsRouteImport.update({
@@ -94,10 +113,13 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/audit': typeof AuthenticatedAuditRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/invite': typeof AuthenticatedInviteRoute
   '/keys': typeof AuthenticatedKeysRoute
   '/limits': typeof AuthenticatedLimitsRoute
   '/models': typeof AuthenticatedModelsRoute
+  '/response-memory': typeof AuthenticatedResponseMemoryRoute
   '/setup': typeof AuthenticatedSetupRoute
+  '/teams': typeof AuthenticatedTeamsRoute
   '/api/public/v1/completions': typeof ApiPublicV1CompletionsRoute
   '/api/public/v1/messages': typeof ApiPublicV1MessagesRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
@@ -108,10 +130,13 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/audit': typeof AuthenticatedAuditRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/invite': typeof AuthenticatedInviteRoute
   '/keys': typeof AuthenticatedKeysRoute
   '/limits': typeof AuthenticatedLimitsRoute
   '/models': typeof AuthenticatedModelsRoute
+  '/response-memory': typeof AuthenticatedResponseMemoryRoute
   '/setup': typeof AuthenticatedSetupRoute
+  '/teams': typeof AuthenticatedTeamsRoute
   '/api/public/v1/completions': typeof ApiPublicV1CompletionsRoute
   '/api/public/v1/messages': typeof ApiPublicV1MessagesRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
@@ -124,10 +149,13 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/audit': typeof AuthenticatedAuditRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/invite': typeof AuthenticatedInviteRoute
   '/_authenticated/keys': typeof AuthenticatedKeysRoute
   '/_authenticated/limits': typeof AuthenticatedLimitsRoute
   '/_authenticated/models': typeof AuthenticatedModelsRoute
+  '/_authenticated/response-memory': typeof AuthenticatedResponseMemoryRoute
   '/_authenticated/setup': typeof AuthenticatedSetupRoute
+  '/_authenticated/teams': typeof AuthenticatedTeamsRoute
   '/api/public/v1/completions': typeof ApiPublicV1CompletionsRoute
   '/api/public/v1/messages': typeof ApiPublicV1MessagesRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
@@ -140,10 +168,13 @@ export interface FileRouteTypes {
     | '/auth'
     | '/audit'
     | '/dashboard'
+    | '/invite'
     | '/keys'
     | '/limits'
     | '/models'
+    | '/response-memory'
     | '/setup'
+    | '/teams'
     | '/api/public/v1/completions'
     | '/api/public/v1/messages'
     | '/api/public/v1/models'
@@ -154,10 +185,13 @@ export interface FileRouteTypes {
     | '/auth'
     | '/audit'
     | '/dashboard'
+    | '/invite'
     | '/keys'
     | '/limits'
     | '/models'
+    | '/response-memory'
     | '/setup'
+    | '/teams'
     | '/api/public/v1/completions'
     | '/api/public/v1/messages'
     | '/api/public/v1/models'
@@ -169,10 +203,13 @@ export interface FileRouteTypes {
     | '/auth'
     | '/_authenticated/audit'
     | '/_authenticated/dashboard'
+    | '/_authenticated/invite'
     | '/_authenticated/keys'
     | '/_authenticated/limits'
     | '/_authenticated/models'
+    | '/_authenticated/response-memory'
     | '/_authenticated/setup'
+    | '/_authenticated/teams'
     | '/api/public/v1/completions'
     | '/api/public/v1/messages'
     | '/api/public/v1/models'
@@ -226,6 +263,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/invite': {
+      id: '/_authenticated/invite'
+      path: '/invite'
+      fullPath: '/invite'
+      preLoaderRoute: typeof AuthenticatedInviteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/keys': {
       id: '/_authenticated/keys'
       path: '/keys'
@@ -247,11 +291,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedModelsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/response-memory': {
+      id: '/_authenticated/response-memory'
+      path: '/response-memory'
+      fullPath: '/response-memory'
+      preLoaderRoute: typeof AuthenticatedResponseMemoryRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/setup': {
       id: '/_authenticated/setup'
       path: '/setup'
       fullPath: '/setup'
       preLoaderRoute: typeof AuthenticatedSetupRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/teams': {
+      id: '/_authenticated/teams'
+      path: '/teams'
+      fullPath: '/teams'
+      preLoaderRoute: typeof AuthenticatedTeamsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/api/public/v1/completions': {
@@ -288,19 +346,25 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAuditRoute: typeof AuthenticatedAuditRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedInviteRoute: typeof AuthenticatedInviteRoute
   AuthenticatedKeysRoute: typeof AuthenticatedKeysRoute
   AuthenticatedLimitsRoute: typeof AuthenticatedLimitsRoute
   AuthenticatedModelsRoute: typeof AuthenticatedModelsRoute
+  AuthenticatedResponseMemoryRoute: typeof AuthenticatedResponseMemoryRoute
   AuthenticatedSetupRoute: typeof AuthenticatedSetupRoute
+  AuthenticatedTeamsRoute: typeof AuthenticatedTeamsRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAuditRoute: AuthenticatedAuditRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedInviteRoute: AuthenticatedInviteRoute,
   AuthenticatedKeysRoute: AuthenticatedKeysRoute,
   AuthenticatedLimitsRoute: AuthenticatedLimitsRoute,
   AuthenticatedModelsRoute: AuthenticatedModelsRoute,
+  AuthenticatedResponseMemoryRoute: AuthenticatedResponseMemoryRoute,
   AuthenticatedSetupRoute: AuthenticatedSetupRoute,
+  AuthenticatedTeamsRoute: AuthenticatedTeamsRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
