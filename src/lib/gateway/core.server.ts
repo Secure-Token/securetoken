@@ -404,3 +404,38 @@ export async function handleModels(request: Request): Promise<Response> {
   list.unshift({ id: "auto", object: "model", created: 0, owned_by: "secure-token-router" });
   return new Response(JSON.stringify({ object: "list", data: list }), { headers: { "content-type": "application/json", ...CORS } });
 }
+
+// ---------- internal completion (used by team response memory) ----------
+
+export async function completeForOrg(args: {
+  orgId: string;
+  userId: string;
+  sessionId: string;
+  messages: ChatMessage[];
+}): Promise<{ text: string; model: string; tokens: number }> {
+  const { candidates } = await loadCandidates(args.orgId, undefined, []);
+  if (candidates.length === 0) throw new Error("No model is configured for this team's workspace");
+  const started = Date.now();
+  let lastErr = "upstream error";
+  for (const c of candidates) {
+    const { data: reqRow } = await supabaseAdmin
+      .from("requests")
+      .insert({ org_id: args.orgId, user_id: args.userId, session_id: args.sessionId, endpoint: "memory", requested_model: "auto", model_alias: c.alias, upstream_model: c.upstream_model, server_id: c.server.id })
+      .select("id")
+      .single();
+    try {
+      const res = await callUpstream(c, { messages: args.messages, stream: false }, AbortSignal.timeout(120_000));
+      const json: any = await res.json().catch(() => null);
+      if (!res.ok || !json) throw new Error(`upstream ${res.status}`);
+      const text = contentToText(json.choices?.[0]?.message?.content);
+      const inT = json.usage?.prompt_tokens ?? estimatePromptTokens(args.messages);
+      const outT = json.usage?.completion_tokens ?? estimateTokens(text);
+      if (reqRow) await supabaseAdmin.rpc("finalize_request", { _id: reqRow.id, _status: "completed", _http: 200, _in: inT, _out: outT, _est: !json.usage, _latency: Date.now() - started, _error: "" });
+      return { text, model: c.alias, tokens: inT + outT };
+    } catch (e) {
+      lastErr = e instanceof Error ? e.message : String(e);
+      if (reqRow) await supabaseAdmin.rpc("finalize_request", { _id: reqRow.id, _status: "failed", _http: 502, _in: 0, _out: 0, _est: true, _latency: Date.now() - started, _error: lastErr });
+    }
+  }
+  throw new Error("All model servers failed: " + lastErr);
+}

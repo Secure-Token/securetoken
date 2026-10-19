@@ -15,6 +15,13 @@
       "when": 1790943971944,
       "tag": "0001_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792421040766,
+      "tag": "0002_teams_and_response_memory",
+      "breakpoints": true
     }
   ]
 }

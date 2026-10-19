@@ -406,6 +406,347 @@ export type Database = {
           },
         ]
       }
+      response_claims: {
+        Row: {
+          claimant_id: string
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          id: string
+          memory_id: string
+          reason: string
+          status: string
+          team_id: string
+        }
+        Insert: {
+          claimant_id: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          memory_id: string
+          reason: string
+          status?: string
+          team_id: string
+        }
+        Update: {
+          claimant_id?: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          memory_id?: string
+          reason?: string
+          status?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "response_claims_memory_id_fkey"
+            columns: ["memory_id"]
+            isOneToOne: false
+            referencedRelation: "response_memory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "response_claims_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      response_events: {
+        Row: {
+          created_at: string
+          id: number
+          kind: string
+          llm_called: boolean
+          memory_id: string | null
+          team_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: number
+          kind: string
+          llm_called: boolean
+          memory_id?: string | null
+          team_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          kind?: string
+          llm_called?: boolean
+          memory_id?: string | null
+          team_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "response_events_memory_id_fkey"
+            columns: ["memory_id"]
+            isOneToOne: false
+            referencedRelation: "response_memory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "response_events_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      response_memory: {
+        Row: {
+          created_at: string
+          created_by: string
+          expires_at: string
+          failure_confirmed: boolean
+          fingerprint: string
+          hit_count: number
+          id: string
+          last_hit_at: string | null
+          model_alias: string | null
+          project_id: string
+          project_version: number
+          requirement: string
+          response: string
+          team_id: string
+          tokens: number
+          validation_status: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          expires_at: string
+          failure_confirmed?: boolean
+          fingerprint: string
+          hit_count?: number
+          id?: string
+          last_hit_at?: string | null
+          model_alias?: string | null
+          project_id: string
+          project_version: number
+          requirement: string
+          response: string
+          team_id: string
+          tokens?: number
+          validation_status?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          failure_confirmed?: boolean
+          fingerprint?: string
+          hit_count?: number
+          id?: string
+          last_hit_at?: string | null
+          model_alias?: string | null
+          project_id?: string
+          project_version?: number
+          requirement?: string
+          response?: string
+          team_id?: string
+          tokens?: number
+          validation_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "response_memory_project_id_team_id_fkey"
+            columns: ["project_id", "team_id"]
+            isOneToOne: false
+            referencedRelation: "team_projects"
+            referencedColumns: ["id", "team_id"]
+          },
+          {
+            foreignKeyName: "response_memory_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_invitations: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          created_at: string
+          expires_at: string
+          id: string
+          invitation_token_hash: string
+          invited_by: string
+          invited_email: string
+          invited_user_id: string | null
+          role: Database["public"]["Enums"]["team_role"]
+          status: Database["public"]["Enums"]["team_invite_status"]
+          team_id: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          created_at?: string
+          expires_at: string
+          id?: string
+          invitation_token_hash: string
+          invited_by: string
+          invited_email: string
+          invited_user_id?: string | null
+          role: Database["public"]["Enums"]["team_role"]
+          status?: Database["public"]["Enums"]["team_invite_status"]
+          team_id: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          invitation_token_hash?: string
+          invited_by?: string
+          invited_email?: string
+          invited_user_id?: string | null
+          role?: Database["public"]["Enums"]["team_role"]
+          status?: Database["public"]["Enums"]["team_invite_status"]
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_invitations_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_members: {
+        Row: {
+          display_name: string | null
+          email: string
+          id: string
+          joined_at: string
+          role: Database["public"]["Enums"]["team_role"]
+          status: Database["public"]["Enums"]["team_member_status"]
+          team_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          display_name?: string | null
+          email: string
+          id?: string
+          joined_at?: string
+          role?: Database["public"]["Enums"]["team_role"]
+          status?: Database["public"]["Enums"]["team_member_status"]
+          team_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          display_name?: string | null
+          email?: string
+          id?: string
+          joined_at?: string
+          role?: Database["public"]["Enums"]["team_role"]
+          status?: Database["public"]["Enums"]["team_member_status"]
+          team_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_members_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_projects: {
+        Row: {
+          created_at: string
+          created_by: string
+          description: string | null
+          id: string
+          name: string
+          team_id: string
+          version: number
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          description?: string | null
+          id?: string
+          name: string
+          team_id: string
+          version?: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          name?: string
+          team_id?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_projects_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      teams: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          org_id: string
+          owner_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          org_id: string
+          owner_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          org_id?: string
+          owner_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teams_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       wallets: {
         Row: {
           balance: number
@@ -440,6 +781,41 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _accept_invite: {
+        Args: { _inv: Database["public"]["Tables"]["team_invitations"]["Row"] }
+        Returns: string
+      }
+      accept_team_invitation: { Args: { _token: string }; Returns: string }
+      accept_team_invitation_by_id: { Args: { _id: string }; Returns: string }
+      bump_project_version: { Args: { _project: string }; Returns: number }
+      change_team_member_role: {
+        Args: {
+          _member: string
+          _role: Database["public"]["Enums"]["team_role"]
+        }
+        Returns: undefined
+      }
+      create_team: {
+        Args: { _description: string; _name: string }
+        Returns: string
+      }
+      create_team_invitation: {
+        Args: {
+          _email: string
+          _role: Database["public"]["Enums"]["team_role"]
+          _team: string
+        }
+        Returns: Json
+      }
+      create_team_project: {
+        Args: { _description: string; _name: string; _team: string }
+        Returns: string
+      }
+      decide_response_claim: {
+        Args: { _claim: string; _confirm: boolean }
+        Returns: undefined
+      }
+      delete_team: { Args: { _team: string }; Returns: undefined }
       ensure_workspace: { Args: never; Returns: string }
       finalize_request: {
         Args: {
@@ -457,6 +833,51 @@ export type Database = {
       hit_rate: { Args: { _limit: number; _scope: string }; Returns: number }
       is_org_admin: { Args: { _org: string; _uid: string }; Returns: boolean }
       is_org_member: { Args: { _org: string; _uid: string }; Returns: boolean }
+      leave_team: { Args: { _team: string }; Returns: undefined }
+      memory_lookup: {
+        Args: { _fingerprint: string; _project: string; _team: string }
+        Returns: Json
+      }
+      memory_store: {
+        Args: {
+          _fingerprint: string
+          _model: string
+          _project: string
+          _requirement: string
+          _response: string
+          _team: string
+          _tokens: number
+          _ttl_hours: number
+          _version: number
+        }
+        Returns: string
+      }
+      my_team_role: {
+        Args: { _team: string }
+        Returns: Database["public"]["Enums"]["team_role"]
+      }
+      remove_team_member: { Args: { _member: string }; Returns: undefined }
+      revoke_team_invitation: { Args: { _id: string }; Returns: undefined }
+      submit_response_claim: {
+        Args: { _memory: string; _reason: string }
+        Returns: string
+      }
+      team_rank: {
+        Args: { _r: Database["public"]["Enums"]["team_role"] }
+        Returns: number
+      }
+      team_role_of: {
+        Args: { _team: string; _uid: string }
+        Returns: Database["public"]["Enums"]["team_role"]
+      }
+      transfer_team_ownership: {
+        Args: { _member: string; _team: string }
+        Returns: undefined
+      }
+      update_team: {
+        Args: { _description: string; _name: string; _team: string }
+        Returns: undefined
+      }
       verify_audit_chain: {
         Args: never
         Returns: {
@@ -467,6 +888,9 @@ export type Database = {
     }
     Enums: {
       org_role: "owner" | "admin" | "member"
+      team_invite_status: "pending" | "accepted" | "expired" | "revoked"
+      team_member_status: "active" | "removed" | "left"
+      team_role: "owner" | "admin" | "member" | "viewer"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -595,6 +1019,9 @@ export const Constants = {
   public: {
     Enums: {
       org_role: ["owner", "admin", "member"],
+      team_invite_status: ["pending", "accepted", "expired", "revoked"],
+      team_member_status: ["active", "removed", "left"],
+      team_role: ["owner", "admin", "member", "viewer"],
     },
   },
 } as const
