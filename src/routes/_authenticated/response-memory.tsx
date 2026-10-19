@@ -67,6 +67,7 @@ function MemoryPage() {
     e.preventDefault();
     if (!projectId) return;
     setBusy(true);
+    setResult(null);
     try {
       const r = await submit({ data: { teamId: team!.id, projectId, requirement: req } });
       setResult(r);
