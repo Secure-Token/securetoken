@@ -17,6 +17,7 @@ const nav = [
   { to: "/limits", label: "Limits", icon: Gauge },
   { to: "/teams", label: "Teams", icon: Users },
   { to: "/response-memory", label: "Response Memory", icon: BrainCircuit },
+  { to: "/team-memory", label: "Team Memory", icon: BookOpen },
   { to: "/audit", label: "Audit log", icon: ScrollText },
   { to: "/setup", label: "IDE setup", icon: BookOpen },
 ] as const;
