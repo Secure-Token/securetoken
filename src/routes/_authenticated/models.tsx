@@ -16,7 +16,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { useWorkspace } from "@/lib/workspace";
 
 export const Route = createFileRoute("/_authenticated/models")({
-  head: () => ({ meta: [{ title: "Models — Secure-Token" }, { name: "description", content: "Open-source model servers and routing." }] }),
+  head: () => ({ meta: [{ title: "Models — Secure-Token" }, { name: "description", content: "Open-source model servers and routing." }, { property: "og:title", content: "Models — Secure-Token" }, { property: "og:description", content: "Open-source model servers and routing." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: ModelsPage,
 });
 

@@ -574,6 +574,173 @@ export type Database = {
           },
         ]
       }
+      team_conversation_turns: {
+        Row: {
+          conversation_id: string
+          created_at: string
+          created_by: string
+          id: string
+          memory_id: string | null
+          messages: Json
+          model_alias: string
+          request_id: string
+          response: Json
+          source: string
+          team_id: string
+        }
+        Insert: {
+          conversation_id: string
+          created_at?: string
+          created_by: string
+          id?: string
+          memory_id?: string | null
+          messages: Json
+          model_alias: string
+          request_id: string
+          response: Json
+          source: string
+          team_id: string
+        }
+        Update: {
+          conversation_id?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          memory_id?: string | null
+          messages?: Json
+          model_alias?: string
+          request_id?: string
+          response?: Json
+          source?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_conversation_turns_conversation_id_team_id_fkey"
+            columns: ["conversation_id", "team_id"]
+            isOneToOne: false
+            referencedRelation: "team_conversations"
+            referencedColumns: ["id", "team_id"]
+          },
+          {
+            foreignKeyName: "team_conversation_turns_memory_id_fkey"
+            columns: ["memory_id"]
+            isOneToOne: false
+            referencedRelation: "response_memory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_conversation_turns_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: true
+            referencedRelation: "requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_conversations: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          project_id: string
+          session_id: string
+          team_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          id?: string
+          project_id: string
+          session_id: string
+          team_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          project_id?: string
+          session_id?: string
+          team_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_conversations_project_id_team_id_fkey"
+            columns: ["project_id", "team_id"]
+            isOneToOne: false
+            referencedRelation: "team_projects"
+            referencedColumns: ["id", "team_id"]
+          },
+          {
+            foreignKeyName: "team_conversations_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_execution_records: {
+        Row: {
+          command: string
+          conversation_id: string | null
+          created_at: string
+          created_by: string
+          exit_code: number
+          id: string
+          output: string
+          project_id: string
+          team_id: string
+        }
+        Insert: {
+          command: string
+          conversation_id?: string | null
+          created_at?: string
+          created_by: string
+          exit_code: number
+          id?: string
+          output?: string
+          project_id: string
+          team_id: string
+        }
+        Update: {
+          command?: string
+          conversation_id?: string | null
+          created_at?: string
+          created_by?: string
+          exit_code?: number
+          id?: string
+          output?: string
+          project_id?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_execution_records_conversation_id_team_id_fkey"
+            columns: ["conversation_id", "team_id"]
+            isOneToOne: false
+            referencedRelation: "team_conversations"
+            referencedColumns: ["id", "team_id"]
+          },
+          {
+            foreignKeyName: "team_execution_records_project_id_team_id_fkey"
+            columns: ["project_id", "team_id"]
+            isOneToOne: false
+            referencedRelation: "team_projects"
+            referencedColumns: ["id", "team_id"]
+          },
+          {
+            foreignKeyName: "team_execution_records_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       team_invitations: {
         Row: {
           accepted_at: string | null
@@ -830,6 +997,28 @@ export type Database = {
         }
         Returns: undefined
       }
+      gateway_save_execution: {
+        Args: {
+          _command: string
+          _conversation: string
+          _exit: number
+          _key: string
+          _output: string
+          _project: string
+          _team: string
+        }
+        Returns: string
+      }
+      gateway_team_memory: {
+        Args: {
+          _action: string
+          _key: string
+          _payload: Json
+          _project: string
+          _team: string
+        }
+        Returns: Json
+      }
       hit_rate: { Args: { _limit: number; _scope: string }; Returns: number }
       is_org_admin: { Args: { _org: string; _uid: string }; Returns: boolean }
       is_org_member: { Args: { _org: string; _uid: string }; Returns: boolean }
@@ -858,6 +1047,17 @@ export type Database = {
       }
       remove_team_member: { Args: { _member: string }; Returns: undefined }
       revoke_team_invitation: { Args: { _id: string }; Returns: undefined }
+      save_team_execution: {
+        Args: {
+          _command: string
+          _conversation: string
+          _exit: number
+          _output: string
+          _project: string
+          _team: string
+        }
+        Returns: string
+      }
       submit_response_claim: {
         Args: { _memory: string; _reason: string }
         Returns: string

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/invite")({
   validateSearch: (s) => z.object({ token: z.string().optional() }).parse(s),
-  head: () => ({ meta: [{ title: "Team invitation — Secure-Token" }, { name: "description", content: "Accept an invitation to join a Secure-Token team." }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Team invitation — Secure-Token" }, { name: "description", content: "Accept an invitation to join a Secure-Token team." }, { property: "og:title", content: "Team invitation — Secure-Token" }, { property: "og:description", content: "Accept an invitation to join a Secure-Token team." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: InvitePage,
 });
 

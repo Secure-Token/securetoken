@@ -20,10 +20,12 @@ import { Route as AuthenticatedLimitsRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedModelsRouteImport } from './routes/_authenticated/models'
 import { Route as AuthenticatedResponseMemoryRouteImport } from './routes/_authenticated/response-memory'
 import { Route as AuthenticatedSetupRouteImport } from './routes/_authenticated/setup'
+import { Route as AuthenticatedTeamMemoryRouteImport } from './routes/_authenticated/team-memory'
 import { Route as AuthenticatedTeamsRouteImport } from './routes/_authenticated/teams'
 import { Route as ApiPublicV1CompletionsRouteImport } from './routes/api/public/v1/completions'
 import { Route as ApiPublicV1MessagesRouteImport } from './routes/api/public/v1/messages'
 import { Route as ApiPublicV1ModelsRouteImport } from './routes/api/public/v1/models'
+import { Route as ApiPublicV1TeamMemoryRouteImport } from './routes/api/public/v1/team-memory'
 import { Route as ApiPublicV1ChatCompletionsRouteImport } from './routes/api/public/v1/chat/completions'
 
 const IndexRoute = IndexRouteImport.update({
@@ -81,6 +83,11 @@ const AuthenticatedSetupRoute = AuthenticatedSetupRouteImport.update({
   path: '/setup',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedTeamMemoryRoute = AuthenticatedTeamMemoryRouteImport.update({
+  id: '/team-memory',
+  path: '/team-memory',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedTeamsRoute = AuthenticatedTeamsRouteImport.update({
   id: '/teams',
   path: '/teams',
@@ -101,6 +108,11 @@ const ApiPublicV1ModelsRoute = ApiPublicV1ModelsRouteImport.update({
   path: '/api/public/v1/models',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicV1TeamMemoryRoute = ApiPublicV1TeamMemoryRouteImport.update({
+  id: '/api/public/v1/team-memory',
+  path: '/api/public/v1/team-memory',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicV1ChatCompletionsRoute =
   ApiPublicV1ChatCompletionsRouteImport.update({
     id: '/api/public/v1/chat/completions',
@@ -119,10 +131,12 @@ export interface FileRoutesByFullPath {
   '/models': typeof AuthenticatedModelsRoute
   '/response-memory': typeof AuthenticatedResponseMemoryRoute
   '/setup': typeof AuthenticatedSetupRoute
+  '/team-memory': typeof AuthenticatedTeamMemoryRoute
   '/teams': typeof AuthenticatedTeamsRoute
   '/api/public/v1/completions': typeof ApiPublicV1CompletionsRoute
   '/api/public/v1/messages': typeof ApiPublicV1MessagesRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
+  '/api/public/v1/team-memory': typeof ApiPublicV1TeamMemoryRoute
   '/api/public/v1/chat/completions': typeof ApiPublicV1ChatCompletionsRoute
 }
 export interface FileRoutesByTo {
@@ -136,10 +150,12 @@ export interface FileRoutesByTo {
   '/models': typeof AuthenticatedModelsRoute
   '/response-memory': typeof AuthenticatedResponseMemoryRoute
   '/setup': typeof AuthenticatedSetupRoute
+  '/team-memory': typeof AuthenticatedTeamMemoryRoute
   '/teams': typeof AuthenticatedTeamsRoute
   '/api/public/v1/completions': typeof ApiPublicV1CompletionsRoute
   '/api/public/v1/messages': typeof ApiPublicV1MessagesRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
+  '/api/public/v1/team-memory': typeof ApiPublicV1TeamMemoryRoute
   '/api/public/v1/chat/completions': typeof ApiPublicV1ChatCompletionsRoute
 }
 export interface FileRoutesById {
@@ -155,10 +171,12 @@ export interface FileRoutesById {
   '/_authenticated/models': typeof AuthenticatedModelsRoute
   '/_authenticated/response-memory': typeof AuthenticatedResponseMemoryRoute
   '/_authenticated/setup': typeof AuthenticatedSetupRoute
+  '/_authenticated/team-memory': typeof AuthenticatedTeamMemoryRoute
   '/_authenticated/teams': typeof AuthenticatedTeamsRoute
   '/api/public/v1/completions': typeof ApiPublicV1CompletionsRoute
   '/api/public/v1/messages': typeof ApiPublicV1MessagesRoute
   '/api/public/v1/models': typeof ApiPublicV1ModelsRoute
+  '/api/public/v1/team-memory': typeof ApiPublicV1TeamMemoryRoute
   '/api/public/v1/chat/completions': typeof ApiPublicV1ChatCompletionsRoute
 }
 export interface FileRouteTypes {
@@ -174,10 +192,12 @@ export interface FileRouteTypes {
     | '/models'
     | '/response-memory'
     | '/setup'
+    | '/team-memory'
     | '/teams'
     | '/api/public/v1/completions'
     | '/api/public/v1/messages'
     | '/api/public/v1/models'
+    | '/api/public/v1/team-memory'
     | '/api/public/v1/chat/completions'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -191,10 +211,12 @@ export interface FileRouteTypes {
     | '/models'
     | '/response-memory'
     | '/setup'
+    | '/team-memory'
     | '/teams'
     | '/api/public/v1/completions'
     | '/api/public/v1/messages'
     | '/api/public/v1/models'
+    | '/api/public/v1/team-memory'
     | '/api/public/v1/chat/completions'
   id:
     | '__root__'
@@ -209,10 +231,12 @@ export interface FileRouteTypes {
     | '/_authenticated/models'
     | '/_authenticated/response-memory'
     | '/_authenticated/setup'
+    | '/_authenticated/team-memory'
     | '/_authenticated/teams'
     | '/api/public/v1/completions'
     | '/api/public/v1/messages'
     | '/api/public/v1/models'
+    | '/api/public/v1/team-memory'
     | '/api/public/v1/chat/completions'
   fileRoutesById: FileRoutesById
 }
@@ -223,6 +247,7 @@ export interface RootRouteChildren {
   ApiPublicV1CompletionsRoute: typeof ApiPublicV1CompletionsRoute
   ApiPublicV1MessagesRoute: typeof ApiPublicV1MessagesRoute
   ApiPublicV1ModelsRoute: typeof ApiPublicV1ModelsRoute
+  ApiPublicV1TeamMemoryRoute: typeof ApiPublicV1TeamMemoryRoute
   ApiPublicV1ChatCompletionsRoute: typeof ApiPublicV1ChatCompletionsRoute
 }
 
@@ -305,6 +330,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSetupRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/team-memory': {
+      id: '/_authenticated/team-memory'
+      path: '/team-memory'
+      fullPath: '/team-memory'
+      preLoaderRoute: typeof AuthenticatedTeamMemoryRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/teams': {
       id: '/_authenticated/teams'
       path: '/teams'
@@ -333,6 +365,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicV1ModelsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/v1/team-memory': {
+      id: '/api/public/v1/team-memory'
+      path: '/api/public/v1/team-memory'
+      fullPath: '/api/public/v1/team-memory'
+      preLoaderRoute: typeof ApiPublicV1TeamMemoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/v1/chat/completions': {
       id: '/api/public/v1/chat/completions'
       path: '/api/public/v1/chat/completions'
@@ -352,6 +391,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedModelsRoute: typeof AuthenticatedModelsRoute
   AuthenticatedResponseMemoryRoute: typeof AuthenticatedResponseMemoryRoute
   AuthenticatedSetupRoute: typeof AuthenticatedSetupRoute
+  AuthenticatedTeamMemoryRoute: typeof AuthenticatedTeamMemoryRoute
   AuthenticatedTeamsRoute: typeof AuthenticatedTeamsRoute
 }
 
@@ -364,6 +404,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedModelsRoute: AuthenticatedModelsRoute,
   AuthenticatedResponseMemoryRoute: AuthenticatedResponseMemoryRoute,
   AuthenticatedSetupRoute: AuthenticatedSetupRoute,
+  AuthenticatedTeamMemoryRoute: AuthenticatedTeamMemoryRoute,
   AuthenticatedTeamsRoute: AuthenticatedTeamsRoute,
 }
 
@@ -377,6 +418,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicV1CompletionsRoute: ApiPublicV1CompletionsRoute,
   ApiPublicV1MessagesRoute: ApiPublicV1MessagesRoute,
   ApiPublicV1ModelsRoute: ApiPublicV1ModelsRoute,
+  ApiPublicV1TeamMemoryRoute: ApiPublicV1TeamMemoryRoute,
   ApiPublicV1ChatCompletionsRoute: ApiPublicV1ChatCompletionsRoute,
 }
 export const routeTree = rootRouteImport

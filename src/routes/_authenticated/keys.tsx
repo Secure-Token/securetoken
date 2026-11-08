@@ -15,7 +15,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { useWorkspace } from "@/lib/workspace";
 
 export const Route = createFileRoute("/_authenticated/keys")({
-  head: () => ({ meta: [{ title: "API keys — Secure-Token" }, { name: "description", content: "Virtual per-developer API keys." }] }),
+  head: () => ({ meta: [{ title: "API keys — Secure-Token" }, { name: "description", content: "Virtual per-developer API keys." }, { property: "og:title", content: "API keys — Secure-Token" }, { property: "og:description", content: "Virtual per-developer API keys." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: KeysPage,
 });
 

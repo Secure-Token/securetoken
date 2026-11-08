@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { useWorkspace } from "@/lib/workspace";
 
 export const Route = createFileRoute("/_authenticated/limits")({
-  head: () => ({ meta: [{ title: "Limits — Secure-Token" }, { name: "description", content: "Rate limits and daily token budgets." }] }),
+  head: () => ({ meta: [{ title: "Limits — Secure-Token" }, { name: "description", content: "Rate limits and daily token budgets." }, { property: "og:title", content: "Limits — Secure-Token" }, { property: "og:description", content: "Rate limits and daily token budgets." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: LimitsPage,
 });
 

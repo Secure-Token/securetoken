@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/page-header";
 
 export const Route = createFileRoute("/_authenticated/setup")({
-  head: () => ({ meta: [{ title: "IDE setup — Secure-Token" }, { name: "description", content: "Connect IDEs and CLIs to the gateway." }] }),
+  head: () => ({ meta: [{ title: "IDE setup — Secure-Token" }, { name: "description", content: "Connect IDEs and CLIs to the gateway." }, { property: "og:title", content: "IDE setup — Secure-Token" }, { property: "og:description", content: "Connect open-source model sessions and Team Memory to your IDE." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: SetupPage,
 });
 
@@ -33,6 +33,25 @@ function SetupPage() {
     model: auto
     apiBase: ${base}
     apiKey: sk-st-YOUR_KEY`} />
+        <Block title="Team Memory · request headers" code={`X-Team-Id: <team ID from Team Memory>
+X-Project-Id: <project ID from Team Memory>
+X-Team-Memory: reuse
+X-Session-Id: my-feature-branch
+
+# reuse: save turns and reuse matching complete text answers
+# capture: save turns without reading cached answers
+# omit team headers to keep the standard gateway behavior`} />
+        <Block title="Team Memory · records API" code={`GET ${base}/team-memory
+Authorization: Bearer sk-st-YOUR_KEY
+X-Team-Id: <team ID>
+X-Project-Id: <project ID>
+
+POST ${base}/team-memory
+Content-Type: application/json
+Authorization: Bearer sk-st-YOUR_KEY
+X-Team-Id: <team ID>
+X-Project-Id: <project ID>
+{"command":"bun test","output":"Tests passed","exitCode":0,"conversationId":null}`} />
         <Block title="Cline / Roo · OpenAI Compatible" code={`Base URL: ${base}
 API Key:  sk-st-YOUR_KEY
 Model ID: auto   (or any alias from the Models page)`} />

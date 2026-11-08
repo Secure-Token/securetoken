@@ -15,7 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/_authenticated/response-memory")({
-  head: () => ({ meta: [{ title: "Response Memory — Secure-Token" }, { name: "description", content: "Team-shared, validated model responses reused without extra model calls." }] }),
+  head: () => ({ meta: [{ title: "Response Memory — Secure-Token" }, { name: "description", content: "Team-shared, validated model responses reused without extra model calls." }, { property: "og:title", content: "Response Memory — Secure-Token" }, { property: "og:description", content: "Team-shared, validated model responses reused without extra model calls." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: MemoryPage,
 });
 

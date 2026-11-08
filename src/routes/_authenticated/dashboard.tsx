@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { fmt, useWorkspace } from "@/lib/workspace";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({ meta: [{ title: "Live usage — Secure-Token" }, { name: "description", content: "Real-time token usage per request and session." }] }),
+  head: () => ({ meta: [{ title: "Live usage — Secure-Token" }, { name: "description", content: "Real-time token usage per request and session." }, { property: "og:title", content: "Live usage — Secure-Token" }, { property: "og:description", content: "Real-time token usage per request and session." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Dashboard,
 });
 

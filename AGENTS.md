@@ -20,3 +20,8 @@
 - Team management and response memory writes go only through SECURITY DEFINER SQL functions that check `team_role_of(team, auth.uid())`; tables grant authenticated SELECT only, so the database is the permission boundary, not the UI.
 - Response-memory orchestration is pure in `src/lib/memory/resolve.ts` (injected lookup/store/LLM) so reuse rules are unit-testable; `tests/db/teams.sql` holds rolled-back DB tests for RBAC and isolation.
 - Invitation tokens are random, stored only as SHA-256 hashes, single-use and expire after 7 days.
+- Team session memory is opt-in via x-team-id/x-project-id/x-team-memory; gateway_team_memory revalidates the key owner, team workspace and project before every operation, preserving requests without memory headers.
+- Gateway session fingerprints include full messages and generation settings but exclude model and transport settings; only complete text-only non-tool responses may be reused across models.
+- Team conversation and execution tables are authenticated read-only; gateway writes use a service-only permission-checking RPC, and execution writes use an authenticated permission-checking RPC.
+- Team Memory capture records submitted execution results without running commands; response content stays outside the audit log, whose memory events contain identifiers and metadata only.
+- The /api/public/v1/team-memory endpoint authenticates virtual keys, rechecks team scope and uses hit_rate for record reads/writes; execution writes use gateway_save_execution with the same workspace boundary.
