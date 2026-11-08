@@ -20,6 +20,7 @@ import { Route as AuthenticatedLimitsRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedModelsRouteImport } from './routes/_authenticated/models'
 import { Route as AuthenticatedResponseMemoryRouteImport } from './routes/_authenticated/response-memory'
 import { Route as AuthenticatedSetupRouteImport } from './routes/_authenticated/setup'
+import { Route as AuthenticatedTeamMemoryRouteImport } from './routes/_authenticated/team-memory'
 import { Route as AuthenticatedTeamsRouteImport } from './routes/_authenticated/teams'
 import { Route as ApiPublicV1CompletionsRouteImport } from './routes/api/public/v1/completions'
 import { Route as ApiPublicV1MessagesRouteImport } from './routes/api/public/v1/messages'
@@ -81,6 +82,11 @@ const AuthenticatedSetupRoute = AuthenticatedSetupRouteImport.update({
   path: '/setup',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedTeamMemoryRoute = AuthenticatedTeamMemoryRouteImport.update({
+  id: '/team-memory',
+  path: '/team-memory',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedTeamsRoute = AuthenticatedTeamsRouteImport.update({
   id: '/teams',
   path: '/teams',
@@ -119,6 +125,7 @@ export interface FileRoutesByFullPath {
   '/models': typeof AuthenticatedModelsRoute
   '/response-memory': typeof AuthenticatedResponseMemoryRoute
   '/setup': typeof AuthenticatedSetupRoute
+  '/team-memory': typeof AuthenticatedTeamMemoryRoute
   '/teams': typeof AuthenticatedTeamsRoute
   '/api/public/v1/completions': typeof ApiPublicV1CompletionsRoute
   '/api/public/v1/messages': typeof ApiPublicV1MessagesRoute
@@ -136,6 +143,7 @@ export interface FileRoutesByTo {
   '/models': typeof AuthenticatedModelsRoute
   '/response-memory': typeof AuthenticatedResponseMemoryRoute
   '/setup': typeof AuthenticatedSetupRoute
+  '/team-memory': typeof AuthenticatedTeamMemoryRoute
   '/teams': typeof AuthenticatedTeamsRoute
   '/api/public/v1/completions': typeof ApiPublicV1CompletionsRoute
   '/api/public/v1/messages': typeof ApiPublicV1MessagesRoute
@@ -155,6 +163,7 @@ export interface FileRoutesById {
   '/_authenticated/models': typeof AuthenticatedModelsRoute
   '/_authenticated/response-memory': typeof AuthenticatedResponseMemoryRoute
   '/_authenticated/setup': typeof AuthenticatedSetupRoute
+  '/_authenticated/team-memory': typeof AuthenticatedTeamMemoryRoute
   '/_authenticated/teams': typeof AuthenticatedTeamsRoute
   '/api/public/v1/completions': typeof ApiPublicV1CompletionsRoute
   '/api/public/v1/messages': typeof ApiPublicV1MessagesRoute
@@ -174,6 +183,7 @@ export interface FileRouteTypes {
     | '/models'
     | '/response-memory'
     | '/setup'
+    | '/team-memory'
     | '/teams'
     | '/api/public/v1/completions'
     | '/api/public/v1/messages'
@@ -191,6 +201,7 @@ export interface FileRouteTypes {
     | '/models'
     | '/response-memory'
     | '/setup'
+    | '/team-memory'
     | '/teams'
     | '/api/public/v1/completions'
     | '/api/public/v1/messages'
@@ -209,6 +220,7 @@ export interface FileRouteTypes {
     | '/_authenticated/models'
     | '/_authenticated/response-memory'
     | '/_authenticated/setup'
+    | '/_authenticated/team-memory'
     | '/_authenticated/teams'
     | '/api/public/v1/completions'
     | '/api/public/v1/messages'
@@ -305,6 +317,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSetupRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/team-memory': {
+      id: '/_authenticated/team-memory'
+      path: '/team-memory'
+      fullPath: '/team-memory'
+      preLoaderRoute: typeof AuthenticatedTeamMemoryRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/teams': {
       id: '/_authenticated/teams'
       path: '/teams'
@@ -352,6 +371,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedModelsRoute: typeof AuthenticatedModelsRoute
   AuthenticatedResponseMemoryRoute: typeof AuthenticatedResponseMemoryRoute
   AuthenticatedSetupRoute: typeof AuthenticatedSetupRoute
+  AuthenticatedTeamMemoryRoute: typeof AuthenticatedTeamMemoryRoute
   AuthenticatedTeamsRoute: typeof AuthenticatedTeamsRoute
 }
 
@@ -364,6 +384,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedModelsRoute: AuthenticatedModelsRoute,
   AuthenticatedResponseMemoryRoute: AuthenticatedResponseMemoryRoute,
   AuthenticatedSetupRoute: AuthenticatedSetupRoute,
+  AuthenticatedTeamMemoryRoute: AuthenticatedTeamMemoryRoute,
   AuthenticatedTeamsRoute: AuthenticatedTeamsRoute,
 }
 
