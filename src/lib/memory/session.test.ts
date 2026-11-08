@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseMemoryScope, sessionFingerprint, reusableRequest, reusableResponse, cachedCompletion } from "./session";
+import { parseMemoryScope, sessionFingerprint, reusableRequest, reusableResponse, cachedCompletion, sanitizeMemoryPayload } from "./session";
 
 const body = { model: "qwen", messages: [{ role: "user", content: "return 1" }], temperature: 0 };
 describe("team gateway memory", () => {
@@ -15,4 +15,5 @@ describe("team gateway memory", () => {
   it("never replays tool output", () => expect(reusableResponse({ content: "answer", tool_calls: [{}] }, "stop")).toBe(false));
   it("never replays truncated output", () => expect(reusableResponse({ content: "answer" }, "length")).toBe(false));
   it("reused responses consume zero model tokens", () => expect(cachedCompletion("answer", "qwen").usage.total_tokens).toBe(0));
+  it("redacts credentials in nested tool arguments", () => expect(JSON.stringify(sanitizeMemoryPayload({ tool_calls: [{ arguments: 'password=supersecret' }] }))).not.toContain("supersecret"));
 });

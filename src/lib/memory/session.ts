@@ -1,4 +1,18 @@
 import { z } from "zod";
+import { redactSecrets } from "@/lib/gateway/translate";
+
+export const executionRecordSchema = z.object({
+  conversationId: z.string().uuid().nullable().default(null), command: z.string().trim().min(1).max(4000),
+  output: z.string().max(200000), exitCode: z.number().int(),
+});
+
+/** Scrub strings anywhere in tool arguments or nested message payloads before persistence. */
+export function sanitizeMemoryPayload(value: unknown): unknown {
+  if (typeof value === "string") return redactSecrets([{ role: "user", content: value }]).messages[0]?.content ?? "";
+  if (Array.isArray(value)) return value.map(sanitizeMemoryPayload);
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, sanitizeMemoryPayload(item)]));
+  return value;
+}
 
 export const memoryScopeSchema = z.object({
   teamId: z.string().uuid(), projectId: z.string().uuid(), mode: z.enum(["reuse", "capture"]),

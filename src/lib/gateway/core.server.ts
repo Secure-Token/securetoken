@@ -1,5 +1,5 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { cachedCompletion, cachedStream, parseMemoryScope, reusableRequest, reusableResponse, sessionFingerprint } from "@/lib/memory/session";
+import { cachedCompletion, cachedStream, executionRecordSchema, parseMemoryScope, reusableRequest, reusableResponse, sanitizeMemoryPayload, sessionFingerprint } from "@/lib/memory/session";
 import { teamMemoryOperation } from "@/lib/memory/session.server";
 import {
   AnthropicStreamWriter,
@@ -317,7 +317,7 @@ export async function handleGateway(request: Request, mode: Mode): Promise<Respo
       const sanitized = redactSecrets([{ role: "assistant", content: text }]).messages[0]?.content;
       return await teamMemoryOperation(ctx.keyId, memoryScope, "save", {
         request_id: requestId, version: memoryVersion, fingerprint: memoryFingerprint,
-        messages: body.messages, response, text: sanitized, model,
+        messages: sanitizeMemoryPayload(body.messages), response: sanitizeMemoryPayload(response), text: sanitized, model,
         requirement: contentToText(body.messages.findLast((m: ChatMessage) => m.role === "user")?.content).slice(0, 20000),
         reusable, source: memoryHit?.hit ? "memory" : "model", memory_id: memoryHit?.memory_id,
       });
@@ -491,6 +491,39 @@ export async function handleModels(request: Request): Promise<Response> {
     .map((m: any) => ({ id: m.alias, object: "model", created: Math.floor(new Date(m.created_at).getTime() / 1000), owned_by: m.model_servers.name }));
   list.unshift({ id: "auto", object: "model", created: 0, owned_by: "secure-token-router" });
   return new Response(JSON.stringify({ object: "list", data: list }), { headers: { "content-type": "application/json", ...CORS } });
+}
+
+/** Raw session-memory endpoint for IDEs; execution records are supplied, never executed. */
+export async function handleTeamMemory(request: Request): Promise<Response> {
+  const ctx = await authenticate(request);
+  if (!ctx) return errorResponse("chat", 401, "invalid_api_key", "Invalid or revoked Secure-Token API key.");
+  let scope: ReturnType<typeof parseMemoryScope>;
+  try { scope = parseMemoryScope(request.headers); } catch { return errorResponse("chat", 400, "invalid_request_error", "Valid team and project headers are required."); }
+  if (!scope) return errorResponse("chat", 400, "invalid_request_error", "Team and project headers are required.");
+  try { await teamMemoryOperation(ctx.keyId, scope, "prepare"); } catch { return errorResponse("chat", 403, "permission_denied", "Team memory access denied."); }
+  const retry = await hitRate(`memory:${ctx.keyId}`, ctx.keyRpm ?? ctx.org.user_rpm_limit);
+  if (retry > 0) return errorResponse("chat", 429, "rate_limit_exceeded", "Team memory rate limit exceeded.", { "Retry-After": String(retry) });
+  if (request.method === "GET") {
+    const [conversations, executions] = await Promise.all([
+      supabaseAdmin.from("team_conversations").select("*").eq("team_id", scope.teamId).eq("project_id", scope.projectId).order("updated_at", { ascending: false }).limit(50),
+      supabaseAdmin.from("team_execution_records").select("*").eq("team_id", scope.teamId).eq("project_id", scope.projectId).order("created_at", { ascending: false }).limit(50),
+    ]);
+    if (conversations.error || executions.error) return errorResponse("chat", 503, "service_unavailable", "Could not read team records.");
+    const ids = (conversations.data ?? []).map((c) => c.id);
+    const turns = ids.length ? await supabaseAdmin.from("team_conversation_turns").select("*").eq("team_id", scope.teamId).in("conversation_id", ids).order("created_at", { ascending: false }).limit(100) : { data: [], error: null };
+    if (turns.error) return errorResponse("chat", 503, "service_unavailable", "Could not read conversation turns.");
+    // Recheck membership after the read so removal during a request cannot expose rows.
+    try { await teamMemoryOperation(ctx.keyId, scope, "prepare"); } catch { return errorResponse("chat", 403, "permission_denied", "Team memory access denied."); }
+    await audit({ org_id: ctx.orgId, actor_user_id: ctx.userId, api_key_id: ctx.keyId, event_type: "memory.read", detail: { team_id: scope.teamId, project_id: scope.projectId } });
+    return Response.json({ conversations: conversations.data, turns: turns.data, executions: executions.data }, { headers: { ...CORS, "cache-control": "no-store" } });
+  }
+  const parsed = executionRecordSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return errorResponse("chat", 400, "invalid_request_error", "Provide command, output, integer exitCode and optional conversationId.");
+  const record = parsed.data;
+  const { data, error } = await supabaseAdmin.rpc("gateway_save_execution", { _key: ctx.keyId, _team: scope.teamId, _project: scope.projectId,
+    _conversation: record.conversationId as unknown as string, _command: String(sanitizeMemoryPayload(record.command)), _output: String(sanitizeMemoryPayload(record.output)), _exit: record.exitCode });
+  if (error) return errorResponse("chat", 403, "permission_denied", "Could not save execution record for this team and project.");
+  return Response.json({ id: data }, { status: 201, headers: { ...CORS, "cache-control": "no-store" } });
 }
 
 // ---------- internal completion (used by team response memory) ----------
