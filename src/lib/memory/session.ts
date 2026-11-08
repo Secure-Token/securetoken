@@ -29,16 +29,16 @@ export async function sessionFingerprint(body: Record<string, unknown>, projectI
 
 /** Never replay tool actions, multimodal inputs, structured output, or partial answers. */
 export function reusableRequest(body: Record<string, unknown>): boolean {
-  if (body.tools || body.functions || body.response_format || (body.n !== undefined && body.n !== 1)) return false;
-  return Array.isArray(body.messages) && body.messages.every((m: unknown) => {
+  if (body['tools'] || body['functions'] || body['response_format'] || (body['n'] !== undefined && body['n'] !== 1)) return false;
+  return Array.isArray(body['messages']) && body['messages'].every((m: unknown) => {
     if (!m || typeof m !== "object") return false;
     const message = m as Record<string, unknown>;
-    return ["system", "user", "assistant"].includes(String(message.role)) && typeof message.content === "string" && !message.tool_calls && !message.function_call;
+    return ["system", "user", "assistant"].includes(String(message['role'])) && typeof message['content'] === "string" && !message['tool_calls'] && !message['function_call'];
   });
 }
 
 export function reusableResponse(message: Record<string, unknown> | undefined, finish: unknown): boolean {
-  return finish === "stop" && typeof message?.content === "string" && message.content.trim().length > 0 && message.content.length <= 200_000 && !message.tool_calls && !message.function_call;
+  return finish === "stop" && typeof message?.['content'] === "string" && message['content'].trim().length > 0 && message['content'].length <= 200_000 && !message['tool_calls'] && !message['function_call'];
 }
 
 export function cachedCompletion(text: string, model: string) {
