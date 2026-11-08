@@ -24,3 +24,4 @@
 - Gateway session fingerprints include full messages and generation settings but exclude model and transport settings; only complete text-only non-tool responses may be reused across models.
 - Team conversation and execution tables are authenticated read-only; gateway writes use a service-only permission-checking RPC, and execution writes use an authenticated permission-checking RPC.
 - Team Memory capture records submitted execution results without running commands; response content stays outside the audit log, whose memory events contain identifiers and metadata only.
+- The /api/public/v1/team-memory endpoint authenticates virtual keys, rechecks team scope and uses hit_rate for record reads/writes; execution writes use gateway_save_execution with the same workspace boundary.
