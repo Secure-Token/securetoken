@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 export const Route = createFileRoute("/_authenticated/teams")({
-  head: () => ({ meta: [{ title: "Teams — Secure-Token" }, { name: "description", content: "Create teams, invite members and manage roles." }] }),
+  head: () => ({ meta: [{ title: "Teams — Secure-Token" }, { name: "description", content: "Create teams, invite members and manage roles." }, { property: "og:title", content: "Teams — Secure-Token" }, { property: "og:description", content: "Create teams, invite members and manage roles." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: TeamsPage,
 });
 

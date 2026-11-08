@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { useWorkspace } from "@/lib/workspace";
 
 export const Route = createFileRoute("/_authenticated/audit")({
-  head: () => ({ meta: [{ title: "Audit log — Secure-Token" }, { name: "description", content: "Append-only, hash-chained audit log." }] }),
+  head: () => ({ meta: [{ title: "Audit log — Secure-Token" }, { name: "description", content: "Append-only, hash-chained audit log." }, { property: "og:title", content: "Audit log — Secure-Token" }, { property: "og:description", content: "Append-only, hash-chained audit log." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: AuditPage,
 });
 
