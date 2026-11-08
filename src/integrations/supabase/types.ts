@@ -997,6 +997,18 @@ export type Database = {
         }
         Returns: undefined
       }
+      gateway_save_execution: {
+        Args: {
+          _command: string
+          _conversation: string
+          _exit: number
+          _key: string
+          _output: string
+          _project: string
+          _team: string
+        }
+        Returns: string
+      }
       gateway_team_memory: {
         Args: {
           _action: string
