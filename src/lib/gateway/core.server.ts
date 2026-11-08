@@ -1,4 +1,6 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { cachedCompletion, cachedStream, parseMemoryScope, reusableRequest, reusableResponse, sessionFingerprint } from "@/lib/memory/session";
+import { teamMemoryOperation } from "@/lib/memory/session.server";
 import {
   AnthropicStreamWriter,
   SSEParser,
@@ -35,7 +37,8 @@ type Candidate = {
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-api-key, content-type, x-session-id, anthropic-version, anthropic-beta",
+  "Access-Control-Allow-Headers": "authorization, x-api-key, content-type, x-session-id, x-team-id, x-project-id, x-team-memory, anthropic-version, anthropic-beta",
+  "Access-Control-Expose-Headers": "x-secure-token-request-id, x-secure-token-model, x-secure-token-memory, x-secure-token-conversation-id",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 
@@ -228,6 +231,25 @@ export async function handleGateway(request: Request, mode: Mode): Promise<Respo
   body.messages = red.messages;
   if (red.findings.length) await audit({ ...base, event_type: "policy.redacted", detail: { findings: red.findings } });
 
+  let memoryScope: ReturnType<typeof parseMemoryScope> = null;
+  let memoryVersion = 0;
+  let memoryFingerprint = "";
+  try {
+    memoryScope = parseMemoryScope(request.headers);
+  } catch {
+    return errorResponse(mode, 400, "invalid_request_error", "Team memory requires valid x-team-id, x-project-id and x-team-memory (reuse or capture).");
+  }
+  if (memoryScope) {
+    try {
+      const prepared = await teamMemoryOperation(ctx.keyId, memoryScope, "prepare");
+      memoryVersion = prepared.version;
+      memoryFingerprint = await sessionFingerprint(body, memoryScope.projectId, memoryVersion);
+    } catch {
+      await audit({ ...base, event_type: "memory.blocked", detail: { team_id: memoryScope.teamId, project_id: memoryScope.projectId } });
+      return errorResponse(mode, 403, "permission_denied", "Your API key cannot access memory for this team and project.");
+    }
+  }
+
   // limits
   let limit;
   try {
@@ -280,6 +302,56 @@ export async function handleGateway(request: Request, mode: Mode): Promise<Respo
     await audit({ ...base, request_id: requestId, event_type: status === "completed" ? "request.completed" : "request.failed", detail: { http, input_tokens: usage.input, output_tokens: usage.output, estimated: est, error: error ?? null } });
   };
 
+  let memoryHit: Awaited<ReturnType<typeof teamMemoryOperation>> | null = null;
+  if (memoryScope?.mode === "reuse" && reusableRequest(body)) {
+    try {
+      memoryHit = await teamMemoryOperation(ctx.keyId, memoryScope, "lookup", { fingerprint: memoryFingerprint });
+    } catch {
+      await finalize("failed", 503, { input: 0, output: 0 }, false, "Team memory unavailable");
+      return errorResponse(mode, 503, "service_unavailable", "Team memory is unavailable. Try again.");
+    }
+  }
+  const saveTurn = async (response: Record<string, unknown>, model: string, text: string, reusable: boolean) => {
+    if (!memoryScope) return null;
+    try {
+      const sanitized = redactSecrets([{ role: "assistant", content: text }]).messages[0]?.content;
+      return await teamMemoryOperation(ctx.keyId, memoryScope, "save", {
+        request_id: requestId, version: memoryVersion, fingerprint: memoryFingerprint,
+        messages: body.messages, response, text: sanitized, model,
+        requirement: contentToText(body.messages.findLast((m: ChatMessage) => m.role === "user")?.content).slice(0, 20000),
+        reusable, source: memoryHit?.hit ? "memory" : "model", memory_id: memoryHit?.memory_id,
+      });
+    } catch {
+      await audit({ ...base, request_id: requestId, event_type: "memory.save_failed", detail: { team_id: memoryScope.teamId, project_id: memoryScope.projectId } });
+      return null;
+    }
+  };
+  if (memoryHit?.hit && typeof memoryHit.response === "string") {
+    const alias = candidates[0]?.alias ?? "auto";
+    await supabaseAdmin.from("requests").update({ model_alias: alias }).eq("id", requestId);
+    await finalize("completed", 200, { input: 0, output: 0 }, false);
+    const saved = await saveTurn({ role: "assistant", content: memoryHit.response }, alias, memoryHit.response, false);
+    const headers = { ...CORS, "x-secure-token-request-id": requestId, "x-secure-token-model": alias, "x-secure-token-memory": "hit",
+      ...(saved?.conversation_id ? { "x-secure-token-conversation-id": saved.conversation_id } : {}) };
+    const cached = cachedCompletion(memoryHit.response, alias);
+    if (!body.stream) {
+      const out = mode === "anthropic" ? openAIToAnthropicResponse(cached, alias, { input: 0, output: 0 }) : mode === "completions" ? chatToCompletionResponse(cached, { input: 0, output: 0 }) : cached;
+      return new Response(JSON.stringify(out), { headers: { ...headers, "content-type": "application/json" } });
+    }
+    if (mode === "anthropic") {
+      const writer = new AnthropicStreamWriter(alias, "msg_" + requestId.replace(/-/g, ""));
+      const chunk = { choices: [{ delta: { role: "assistant", content: memoryHit.response } }] };
+      return new Response(writer.chunk(chunk, 0) + writer.finish({ input: 0, output: 0 }), { headers: { ...headers, "content-type": "text/event-stream" } });
+    }
+    const replay = cachedStream(memoryHit.response, alias);
+    if (mode === "completions") {
+      const text = await replay.text();
+      const converted = text.split("\n\n").filter(Boolean).map((event) => event === "data: [DONE]" ? event : `data: ${JSON.stringify(chatChunkToCompletionChunk(JSON.parse(event.slice(6))))}`).join("\n\n") + "\n\n";
+      return new Response(converted, { headers: { ...headers, "content-type": "text/event-stream" } });
+    }
+    return new Response(replay.body, { headers: { ...headers, "content-type": "text/event-stream" } });
+  }
+
   // try candidates with fallback
   let upstream: Response | null = null;
   let chosen: Candidate | null = null;
@@ -313,7 +385,8 @@ export async function handleGateway(request: Request, mode: Mode): Promise<Respo
   await audit({ ...base, request_id: requestId, event_type: "routing.decision", detail: { strategy, tags, alias: chosen.alias, upstream_model: chosen.upstream_model, server: chosen.server.name } });
 
   const promptEstimate = estimatePromptTokens(body.messages);
-  const respHeaders = { ...CORS, "x-secure-token-request-id": requestId, "x-secure-token-model": chosen.alias };
+  const respHeaders: Record<string, string> = { ...CORS, "x-secure-token-request-id": requestId, "x-secure-token-model": chosen.alias };
+  if (memoryScope) respHeaders["x-secure-token-memory"] = "miss";
 
   // ----- non-streaming -----
   if (!body.stream) {
@@ -321,6 +394,11 @@ export async function handleGateway(request: Request, mode: Mode): Promise<Respo
     const got = extractUsage(json);
     const usage = got ?? { input: promptEstimate, output: estimateTokens(contentToText(json.choices?.[0]?.message?.content)) };
     await finalize("completed", 200, usage, !got);
+    const message = json.choices?.[0]?.message;
+    const safeMessage = message ? { ...message, content: redactSecrets([{ role: "assistant", content: contentToText(message.content) }]).messages[0]?.content } : {};
+    const saved = await saveTurn(safeMessage, chosen.alias, contentToText(message?.content), reusableRequest(body) && reusableResponse(message, json.choices?.[0]?.finish_reason));
+    if (memoryScope) respHeaders["x-secure-token-memory"] = saved ? "saved" : "save-failed";
+    if (saved?.conversation_id) respHeaders["x-secure-token-conversation-id"] = saved.conversation_id;
     json.model = chosen.alias;
     const out =
       mode === "anthropic"
@@ -337,6 +415,8 @@ export async function handleGateway(request: Request, mode: Mode): Promise<Respo
   const enc = new TextEncoder();
   let usage: Usage | null = null;
   let outText = "";
+  let streamReusable = true;
+  let finishReason: unknown = null;
   const anth = mode === "anthropic" ? new AnthropicStreamWriter(chosen.alias, "msg_" + requestId.replace(/-/g, "")) : null;
   const alias = chosen.alias;
   let finalized = false;
@@ -345,6 +425,11 @@ export async function handleGateway(request: Request, mode: Mode): Promise<Respo
     finalized = true;
     const final = usage ?? { input: promptEstimate, output: estimateTokens(outText) };
     await finalize(status, 200, final, !usage, err);
+    if (status === "completed") {
+      const message = { role: "assistant", content: outText };
+      const safeText = redactSecrets([message]).messages[0]?.content;
+      await saveTurn({ ...message, content: safeText }, alias, outText, streamReusable && reusableRequest(body) && reusableResponse(message, finishReason));
+    }
     return final;
   };
 
@@ -359,6 +444,8 @@ export async function handleGateway(request: Request, mode: Mode): Promise<Respo
     const u = extractUsage(obj);
     if (u) usage = u;
     const delta = obj.choices?.[0]?.delta?.content;
+    if (obj.choices?.[0]?.delta?.tool_calls || obj.choices?.[0]?.delta?.function_call) streamReusable = false;
+    if (obj.choices?.[0]?.finish_reason) finishReason = obj.choices[0].finish_reason;
     if (typeof delta === "string") outText += delta;
     obj.model = alias;
     if (anth) return anth.chunk(obj, promptEstimate);
@@ -381,7 +468,8 @@ export async function handleGateway(request: Request, mode: Mode): Promise<Respo
     },
   });
 
-  const relayed = upstream.body!.pipeThrough(transform);
+  if (!upstream.body) return errorResponse(mode, 502, "upstream_error", "Model server returned no response body.");
+  const relayed = upstream.body.pipeThrough(transform);
   request.signal.addEventListener("abort", () => {
     void done("cancelled", "client disconnected");
   });
