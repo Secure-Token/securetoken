@@ -4,6 +4,14 @@
 export type ChatMessage = { role: string; content: unknown; [k: string]: unknown };
 export type Usage = { input: number; output: number };
 
+/** Apply chat-only defaults using the requested alias, before upstream model mapping. */
+export function applyChatDefaults(body: Record<string, unknown>, mode: string): Record<string, unknown> {
+  if (mode === "chat" && body.model === "qwen-3.5-4b" && !Object.prototype.hasOwnProperty.call(body, "reasoning_effort")) {
+    return { ...body, reasoning_effort: "none" };
+  }
+  return body;
+}
+
 export function contentToText(content: unknown): string {
   if (typeof content === "string") return content;
   if (Array.isArray(content))

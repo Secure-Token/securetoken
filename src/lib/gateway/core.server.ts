@@ -4,6 +4,7 @@ import { teamMemoryOperation } from "@/lib/memory/session.server";
 import {
   AnthropicStreamWriter,
   SSEParser,
+  applyChatDefaults,
   anthropicToOpenAI,
   chatChunkToCompletionChunk,
   chatToCompletionResponse,
@@ -222,6 +223,7 @@ export async function handleGateway(request: Request, mode: Mode): Promise<Respo
   }
   let body: any =
     mode === "anthropic" ? anthropicToOpenAI(raw) : mode === "completions" ? completionsToChat(raw) : { ...raw };
+  body = applyChatDefaults(body, mode);
   if (!Array.isArray(body.messages) || body.messages.length === 0)
     return errorResponse(mode, 400, "invalid_request_error", "`messages` must be a non-empty array.");
   const clientWantsUsage = mode !== "chat" || !!raw.stream_options?.include_usage;
