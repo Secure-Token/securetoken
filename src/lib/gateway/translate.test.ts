@@ -1,7 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { AnthropicStreamWriter, SSEParser, anthropicToOpenAI, extractUsage, inferTaskTags, redactSecrets } from "./translate";
+import { AnthropicStreamWriter, SSEParser, applyChatDefaults, anthropicToOpenAI, extractUsage, inferTaskTags, redactSecrets } from "./translate";
 
 describe("gateway translate", () => {
+  it.each([false, true])("defaults qwen-3.5-4b reasoning without changing stream=%s", (stream) => {
+    const body = { model: "qwen-3.5-4b", messages: [{ role: "user", content: "hi" }], stream, stream_options: { include_usage: true } };
+    expect(applyChatDefaults(body, "chat")).toEqual({ ...body, reasoning_effort: "none" });
+    expect(body).not.toHaveProperty("reasoning_effort");
+  });
+  it.each(["none", "low", "medium", "high", null, ""])("preserves explicit reasoning_effort=%s", (reasoning_effort) => {
+    const body = { model: "qwen-3.5-4b", reasoning_effort };
+    expect(applyChatDefaults(body, "chat")).toBe(body);
+  });
+  it.each(["auto", "st-echo", "qwen-3.5-8b", "Qwen-3.5-4b"])("leaves other requested models unchanged: %s", (model) => {
+    const body = { model };
+    expect(applyChatDefaults(body, "chat")).toBe(body);
+    expect(body).not.toHaveProperty("reasoning_effort");
+  });
+  it.each(["completions", "anthropic"])("leaves the %s endpoint unchanged", (mode) => {
+    const body = { model: "qwen-3.5-4b" };
+    expect(applyChatDefaults(body, mode)).toBe(body);
+    expect(body).not.toHaveProperty("reasoning_effort");
+  });
   it("parses split SSE frames", () => {
     const p = new SSEParser();
     expect(p.push('data: {"a":1}\n')).toEqual([]);
